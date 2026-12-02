@@ -32,6 +32,10 @@ def create_app():
 
     @login_manager.user_loader
     def load_user(user_id):
+        user = db.session.get(User, int(user_id))
+        ## anyone marked as having left is logged out on their next request
+        if user is None or user.employment_status == "left":
+            return None
         return db.session.get(User, int(user_id))
 
     # Auth routes (login, register, logout) — provided for you
