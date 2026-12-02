@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><h1>Audit log</h1></div>
+<section class="panel">
+  <h2>Security events</h2>
+  <table>
+    <tr><th>Time (UTC)</th><th>User</th><th>Event</th><th>Detail</th><th>IP address</th></tr>
+    {% for e in events %}
+    <tr>
+      <td>{{ e.timestamp.strftime("%Y-%m-%d %H:%M:%S") }}</td>
+      <td>{{ e.username }}</td>
+      <td>{{ e.event_type }}</td>
+      <td>{{ e.detail or "" }}</td>
+      <td>{{ e.ip_address or "" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+<section class="panel">
+  <h2>Command history</h2>
+  <table>
+    <tr><th>Time (UTC)</th><th>Sent by</th><th>Satellite</th><th>Command</th><th>Parameter</th><th>Status</th><th>IP address</th></tr>
+    {% for c in commands %}
+    <tr>
+      <td>{{ c.timestamp.strftime("%Y-%m-%d %H:%M") }}</td>
+      <td>{{ c.user.username if c.user else "UNKNOWN (shared password)" }}{% if c.user and c.user.employment_status == "left" %} (left company){% endif %}</td>
+      <td>{{ c.satellite.name if c.satellite else "" }}</td>
+      <td>{{ c.command_type }}</td>
+      <td>{{ c.parameter or "" }}</td>
+      <td>{{ c.status }}</td>
+      <td>{{ c.ip_address or "" }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+{% endblock %}

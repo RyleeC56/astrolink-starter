@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-header"><h1>Command console</h1></div>
+
+<section class="panel">
+  <h2>Send a command</h2>
+  <form method="post" action="{{ url_for('commands.send_command') }}">
+    <div class="form-group">
+      <label for="satellite_id">Satellite</label>
+      <select name="satellite_id" id="satellite_id" required>
+        {% for s in satellites %}
+        <option value="{{ s.id }}">{{ s.name }} ({{ s.status }}, {{ s.coverage_region }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="command_type">Command</label>
+      <select name="command_type" id="command_type" required>
+        {% for key, c in commands.items() %}
+        <option value="{{ key }}">{{ c.label }} ({{ c.risk }} risk)</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="parameter">Parameter
+        <span title="{% for key, c in commands.items() if c.parameter %}{{ c.label }}: {{ c.parameter }}&#10;{% endfor %}" style="cursor:help">&#9432;</span>
+      </label>
+      <input type="text" name="parameter" id="parameter" placeholder="Only some commands need one. Hover the (i) or see the Parameter column below.">
+    </div>
+    <div class="form-group">
+      <label for="confirm_name">Confirm: retype the satellite name (required for medium risk and above)</label>
+      <input type="text" name="confirm_name" id="confirm_name" placeholder="e.g. AL-07" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label for="reason">Reason (shown to the approver for high and critical commands)</label>
+      <input type="text" name="reason" id="reason">
+    </div>
+    <button type="submit" class="btn btn-primary">Send</button>
+  </form>
+</section>
+
+<section class="panel">
+  <h2>What each command does</h2>
+  <table>
+    <tr><th>Command</th><th>Risk</th><th>Parameter</th><th>Your access</th><th>What it does</th></tr>
+    {% for key, c in commands.items() %}
+    <tr>
+      <td>{{ c.label }}</td>
+      <td>{{ c.risk }}</td>
+      <td>{{ c.parameter or "None" }}</td>
+      <td>
+        {% if c.risk in ("high", "critical") %}
+          {% if has_permission(current_user, "request_commands") %}Needs a second person's approval{% else %}Not allowed{% endif %}
+        {% elif has_permission(current_user, "send_" ~ c.risk ~ "_risk") %}Runs immediately{% else %}Not allowed{% endif %}
+      </td>
+      <td>{{ c.what_it_does }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</section>
+
+{% if my_requests %}
+<section class="panel">
+  <h2>My approval requests</h2>
+  <table>
+    <tr><th>#</th><th>Command</th><th>Satellite</th><th>Status</th><th>Decided by</th></tr>
+    {% for r in my_requests %}
+    <tr><td>{{ r.id }}</td><td>{{ r.command_type }} {{ r.parameter or "" }}</td><td>{{ r.satellite.name }}</td>
+        <td>{{ r.status }}</td><td>{{ r.decided_by.username if r.decided_by else "" }}</td></tr>
+    {% endfor %}
+  </table>
+</section>
+{% endif %}
+{% endblock %}

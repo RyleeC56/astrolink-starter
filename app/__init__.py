@@ -32,6 +32,10 @@ def create_app():
 
     @login_manager.user_loader
     def load_user(user_id):
+        user = db.session.get(User, int(user_id))
+        ## anyone marked as having left is logged out on their next request
+        if user is None or user.employment_status == "left":
+            return None
         return db.session.get(User, int(user_id))
 
     # Auth routes (login, register, logout) — provided for you
@@ -47,6 +51,12 @@ def create_app():
 
     from app.subscribers import subscribers_bp
     app.register_blueprint(subscribers_bp)
+
+    from app.audit import audit_bp
+    app.register_blueprint(audit_bp)
+
+    from app.commands import commands_bp
+    app.register_blueprint(commands_bp)
 
     with app.app_context():
         db.create_all()
