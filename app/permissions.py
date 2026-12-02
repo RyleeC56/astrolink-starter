@@ -40,6 +40,8 @@ def permission_required(permission):
             if not current_user.is_authenticated:
                 abort(401)
             if not has_permission(current_user, permission):
+                from app.audit_log import log_event
+                log_event("access_denied", current_user.username, f"missing permission: {permission}")
                 abort(403)  # 403 = "Forbidden": logged in, but not allowed
             return view_function(*args, **kwargs)
         return wrapper

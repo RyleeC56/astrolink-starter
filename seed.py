@@ -205,7 +205,7 @@ def seed():
 
         print("Database seeded!\n")
         print("Accounts:")
-        for username, pw, name, title, status in accounts:
+        for username, pw, name, title, status, role in accounts:
             note = "  <- LEFT THE COMPANY, still has access" if status == "left" else ""
             print(f"  {username:<10} / {pw:<14} {title}{note}")
         print(f"\n  {len(sats)} satellites, {len(stations)} ground stations, {telemetry_count} telemetry readings")

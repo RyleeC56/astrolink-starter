@@ -52,6 +52,9 @@ def create_app():
     from app.subscribers import subscribers_bp
     app.register_blueprint(subscribers_bp)
 
+    from app.audit import audit_bp
+    app.register_blueprint(audit_bp)
+
     with app.app_context():
         db.create_all()
 

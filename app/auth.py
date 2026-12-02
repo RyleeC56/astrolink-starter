@@ -12,6 +12,7 @@ Notice what this does NOT do (these are things teams build):
 from flask import Blueprint, render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
 from app.models import db, User, Satellite, GroundStation, Subscriber
+from app.audit_log import log_event
 
 auth_bp = Blueprint("auth", __name__)
 
@@ -65,13 +66,16 @@ def login():
         if user and user.check_password(password):
             ## Block users who no longer work at astro link
             if user.employment_status == "left":
+                log_event("login_blocked", username, "account deactivated (left company)")
                 flash("This account has been deactivated.", "danger")
                 return render_template("login.html")
             ##
             login_user(user)
+            log_event("login_success", username)
             flash(f"Logged in as {user.display_name or user.username}.", "success")
             return redirect(url_for("auth.home"))
-
+        
+        log_event("login_failed", username, "wrong username or password")
         flash("Invalid username or password.", "danger")
 
     return render_template("login.html")
@@ -105,6 +109,7 @@ def register():
         user.set_password(password)
         db.session.add(user)
         db.session.commit()
+        log_event("account_created", username, "self-registered, role: viewer")
 
         flash("Account created. You can now log in.", "success")
         return redirect(url_for("auth.login"))

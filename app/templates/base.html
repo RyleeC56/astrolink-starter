@@ -25,6 +25,11 @@
                    class="{{ 'active' if request.endpoint == 'subscribers.list_subscribers' else '' }}"
                    {% if request.endpoint == 'subscribers.list_subscribers' %}aria-current="page"{% endif %}>Subscribers</a>
                 {% endif %}
+
+                {% if has_permission(current_user, 'view_audit_log') %}
+                <a href="{{ url_for('audit.command_history') }}"
+                   class="{{ 'active' if request.endpoint == 'audit.command_history' else '' }}">Audit log</a>
+                {% endif %}
             </div>
         </div>
         <div class="nav-right">
