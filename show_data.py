@@ -52,10 +52,17 @@ def telemetry():
 def commands():
     print("COMMAND LOG")
     for c in CommandLog.query.order_by(CommandLog.timestamp):
-        who = c.user.username if c.user else "UNKNOWN"
-        print(f"  {fmt(c.timestamp)}  {c.satellite.name}  {who:<10} {c.ip_address:<13} "
-              f"{c.command_type:<16} {c.status:<9} {c.description}")
-
+        sender = c.user.username if c.user else "UNKNOWN"
+        approvers = " & ".join(
+            a.username for a in (c.authorization_1, c.authorization_2) if a
+        ) or "NONE"
+        auth_time = fmt(c.authorized_at) if c.authorized_at else "N/A"
+        sat_name = c.satellite.name if c.satellite else "UNKNOWN"
+        ip = c.ip_address or "N/A"
+        print(
+            f"  {fmt(c.timestamp)}  {sat_name}  {sender:<10} {approvers:<22} "
+            f"{auth_time} {ip:<13} {c.command_type:<16} {c.status:<9} {c.description}"
+        )
 
 def subscribers():
     print("SUBSCRIBERS (first 10, stored in plain text)")

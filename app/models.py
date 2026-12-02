@@ -38,16 +38,25 @@ class User(UserMixin, db.Model):
     display_name = db.Column(db.String(120))
     job_title = db.Column(db.String(50))  # display label only, NOT a permission
     employment_status = db.Column(db.String(20), default="employed")  # "employed" or "left"
-    ## Role decides what this user is ALLOWED to do (unlike job_title, which is just a label).
-    ## New accounts get the lowest role by default, so nobody gets power by accident.
-    role = db.Column(db.String(20), default="viewer")  # viewer, intern, operator, senior, admin <- to be decideds
+    role = db.Column(db.String(20), nullable=False, default='viewer') #adds roles to user table
     created_at = db.Column(db.DateTime, default=utcnow)
 
+    #checks if they are still employed, returns true or false
+    @property
+    def is_active(self):
+        return self.employment_status == 'employed'
+
+    #checks if they are a active senior or admin employee
+    @property
+    def can_authorize(self):
+        return self.is_active and self.role in ('senior', 'admin')
+    
     def set_password(self, password):
         self.password_hash = bcrypt.generate_password_hash(password).decode("utf-8")
 
     def check_password(self, password):
         return bcrypt.check_password_hash(self.password_hash, password)
+
 
 
 class Satellite(db.Model):
@@ -103,16 +112,21 @@ class CommandLog(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     satellite_id = db.Column(db.Integer, db.ForeignKey("satellites.id"))
-    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     timestamp = db.Column(db.DateTime, default=utcnow)
     command_type = db.Column(db.String(50), nullable=False)
     parameter = db.Column(db.String(100))
     description = db.Column(db.Text)
-    status = db.Column(db.String(20), default="executed")
+    status = db.Column(db.String(20), default="pending")
     ip_address = db.Column(db.String(45))
-
+    authorized_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    authorized_id_2 = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
+    authorized_at = db.Column(db.DateTime, nullable=True)
     satellite = db.relationship("Satellite", backref="commands")
-    user = db.relationship("User", backref="commands")
+    user = db.relationship("User", foreign_keys=[user_id], backref="commands")
+    authorization_1 = db.relationship('User', foreign_keys=[authorized_id], backref = 'authorized_commands') #says who authorized
+    authorization_2 = db.relationship('User', foreign_keys=[authorized_id_2], backref = 'authorized_commands_2') #says who authorized
+
 
 
 class Subscriber(db.Model):
