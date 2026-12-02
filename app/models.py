@@ -162,3 +162,26 @@ class AuditEvent(db.Model): ## new class
     event_type = db.Column(db.String(40), nullable=False)
     detail = db.Column(db.String(200))
     ip_address = db.Column(db.String(45))
+
+class CommandRequest(db.Model): ## new class
+    """
+    A high-risk or critical command waiting for a second person to approve it.
+    The person who asked can not approves.
+    """
+    __tablename__ = "command_requests"
+
+    id = db.Column(db.Integer, primary_key=True)
+    satellite_id = db.Column(db.Integer, db.ForeignKey("satellites.id"), nullable=False)
+    command_type = db.Column(db.String(50), nullable=False)
+    parameter = db.Column(db.String(100))
+    reason = db.Column(db.String(300))
+    requested_by_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    requested_at = db.Column(db.DateTime, default=utcnow)
+    status = db.Column(db.String(20), default="pending")  # pending, approved, rejected, failed
+    decided_by_id = db.Column(db.Integer, db.ForeignKey("users.id"))
+    decided_at = db.Column(db.DateTime)
+    result = db.Column(db.String(300))
+
+    satellite = db.relationship("Satellite")
+    requested_by = db.relationship("User", foreign_keys=[requested_by_id])
+    decided_by = db.relationship("User", foreign_keys=[decided_by_id])

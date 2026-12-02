@@ -55,6 +55,9 @@ def create_app():
     from app.audit import audit_bp
     app.register_blueprint(audit_bp)
 
+    from app.commands import commands_bp
+    app.register_blueprint(commands_bp)
+
     with app.app_context():
         db.create_all()
 

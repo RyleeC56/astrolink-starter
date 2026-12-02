@@ -16,12 +16,13 @@ from flask_login import current_user
 
 ROLE_PERMISSIONS = {
     "viewer":   set(),
-    "intern":   {"view_satellites"},
-    "operator": {"view_satellites", "send_low_risk", "send_medium_risk"},
+    "intern":   {"view_satellites", "send_low_risk"},
+    "operator": {"view_satellites", "send_low_risk", "send_medium_risk",
+                 "request_commands"},
     "senior":   {"view_satellites", "send_low_risk", "send_medium_risk",
-                 "send_high_risk", "approve_commands", "view_audit_log"},
+                 "request_commands", "approve_commands", "view_audit_log"},
     "admin":    {"view_satellites", "send_low_risk", "send_medium_risk",
-                 "send_high_risk", "approve_commands", "view_audit_log",
+                 "request_commands", "approve_commands", "view_audit_log",
                  "view_subscribers", "manage_users"},
 }
 
